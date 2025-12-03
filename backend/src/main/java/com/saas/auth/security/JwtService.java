@@ -1,0 +1,83 @@
+package com.saas.auth.security;
+
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
+import java.util.Map;
+
+@Service
+public class JwtService {
+
+    private final SecretKey secretKey;
+    private final long expiration;
+    private final long refreshExpiration;
+
+    public JwtService(
+            @Value("${app.jwt.secret}") String secret,
+            @Value("${app.jwt.expiration}") long expiration,
+            @Value("${app.jwt.refresh-expiration}") long refreshExpiration) {
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expiration = expiration;
+        this.refreshExpiration = refreshExpiration;
+    }
+
+    public String generateToken(Long userId, String email, Long tenantId, String role) {
+        return Jwts.builder()
+                .subject(userId.toString())
+                .claim("email", email)
+                .claim("tenantId", tenantId)
+                .claim("role", role)
+                .issuedAt(Date.from(Instant.now()))
+                .expiration(Date.from(Instant.now().plusMillis(expiration)))
+                .signWith(secretKey)
+                .compact();
+    }
+
+    public String generateRefreshToken(Long userId) {
+        return Jwts.builder()
+                .subject(userId.toString())
+                .claim("type", "refresh")
+                .issuedAt(Date.from(Instant.now()))
+                .expiration(Date.from(Instant.now().plusMillis(refreshExpiration)))
+                .signWith(secretKey)
+                .compact();
+    }
+
+    public Claims validateToken(String token) {
+        try {
+            return Jwts.parser()
+                    .verifyWith(secretKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (JwtException e) {
+            return null;
+        }
+    }
+
+    public Long getUserIdFromToken(String token) {
+        Claims claims = validateToken(token);
+        if (claims == null) return null;
+        return Long.parseLong(claims.getSubject());
+    }
+
+    public Long getTenantIdFromToken(String token) {
+        Claims claims = validateToken(token);
+        if (claims == null) return null;
+        Object tenantId = claims.get("tenantId");
+        if (tenantId == null) return null;
+        return Long.parseLong(tenantId.toString());
+    }
+
+    public boolean isRefreshToken(String token) {
+        Claims claims = validateToken(token);
+        if (claims == null) return false;
+        return "refresh".equals(claims.get("type"));
+    }
+}
+

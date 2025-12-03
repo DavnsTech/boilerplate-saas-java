@@ -1,0 +1,129 @@
+version: '3.8'
+
+services:
+  db-primary:
+    image: postgres:16-alpine
+    container_name: saas-db-primary
+    environment:
+      POSTGRES_DB: saas
+      POSTGRES_USER: saas
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-saas}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_primary:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saas -d saas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - saas-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: saas-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - saas-network
+
+  backend-1:
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: saas-backend-1
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres,prod
+      DB_HOST: db-primary
+      DB_PORT: 5432
+      DB_NAME: saas
+      DB_USER: saas
+      DB_PASSWORD: ${DB_PASSWORD:-saas}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-your-256-bit-secret-key-change-in-production}
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      SERVER_PORT: 8080
+    depends_on:
+      db-primary:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - saas-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+
+  backend-2:
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: saas-backend-2
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres,prod
+      DB_HOST: db-primary
+      DB_PORT: 5432
+      DB_NAME: saas
+      DB_USER: saas
+      DB_PASSWORD: ${DB_PASSWORD:-saas}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-your-256-bit-secret-key-change-in-production}
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+      SERVER_PORT: 8080
+    depends_on:
+      db-primary:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - saas-network
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+
+  nginx:
+    image: nginx:alpine
+    container_name: saas-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend-1
+      - backend-2
+    networks:
+      - saas-network
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../docker/Dockerfile.frontend
+    container_name: saas-frontend
+    networks:
+      - saas-network
+
+volumes:
+  postgres_primary:
+  redis_data:
+
+networks:
+  saas-network:
+    driver: bridge
+
