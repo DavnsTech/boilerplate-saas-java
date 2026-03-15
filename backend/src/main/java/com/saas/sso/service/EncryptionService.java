@@ -19,11 +19,12 @@ public class EncryptionService {
     private final SecretKeySpec secretKey;
 
     public EncryptionService(@Value("${app.encryption.key}") String key) {
+        if (key == null || key.isBlank()) {
+            throw new IllegalStateException("Encryption key must be configured via ENCRYPTION_KEY environment variable");
+        }
         byte[] keyBytes = key.getBytes(StandardCharsets.UTF_8);
         if (keyBytes.length < 32) {
-            byte[] paddedKey = new byte[32];
-            System.arraycopy(keyBytes, 0, paddedKey, 0, Math.min(keyBytes.length, 32));
-            keyBytes = paddedKey;
+            throw new IllegalStateException("Encryption key must be at least 32 characters");
         }
         this.secretKey = new SecretKeySpec(keyBytes, 0, 32, "AES");
     }

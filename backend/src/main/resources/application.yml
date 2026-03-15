@@ -75,7 +75,7 @@ logging:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:your-256-bit-secret-key-change-in-production-minimum-32-chars}
+    secret: ${JWT_SECRET:}
     expiration: ${JWT_EXPIRATION:900000}
     refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
 
@@ -97,7 +97,7 @@ app:
     webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
 
   encryption:
-    key: ${ENCRYPTION_KEY:your-32-char-encryption-key-here}
+    key: ${ENCRYPTION_KEY:}
 
   sms:
     enabled: ${SMS_ENABLED:false}
