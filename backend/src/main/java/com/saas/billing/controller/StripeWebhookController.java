@@ -10,6 +10,7 @@ import com.stripe.net.Webhook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
@@ -44,11 +45,12 @@ public class StripeWebhookController {
         try {
             Event event;
 
-            if (webhookSecret != null && !webhookSecret.isBlank()) {
-                event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
-            } else {
-                event = Event.GSON.fromJson(payload, Event.class);
+            if (webhookSecret == null || webhookSecret.isBlank()) {
+                log.error("Stripe webhook secret not configured, rejecting event");
+                return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Webhook secret not configured");
             }
+
+            event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
 
             log.info("Stripe webhook received: {}", event.getType());
 
