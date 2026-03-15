@@ -33,6 +33,10 @@ public class ApiException extends RuntimeException {
         return new ApiException("CONFLICT", message, HttpStatus.CONFLICT);
     }
 
+    public static ApiException serverError(String message) {
+        return new ApiException("INTERNAL_ERROR", message, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
     public String getCode() { return code; }
     public HttpStatus getStatus() { return status; }
 }
