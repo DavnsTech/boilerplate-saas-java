@@ -76,29 +76,35 @@ public class StripeWebhookController {
                 .getObject()
                 .orElse(null);
 
-        if (stripeObject instanceof com.stripe.model.checkout.Session session) {
-            String tenantIdStr = session.getMetadata().get("tenant_id");
-            String planIdStr = session.getMetadata().get("plan_id");
-
-            if (tenantIdStr != null && planIdStr != null) {
-                Long tenantId = Long.parseLong(tenantIdStr);
-                Long planId = Long.parseLong(planIdStr);
-
-                planRepository.findById(planId).ifPresent(plan -> {
-                    Subscription subscription = subscriptionRepository.findByTenantId(tenantId)
-                            .orElse(new Subscription());
-
-                    subscription.setTenantId(tenantId);
-                    subscription.setPlan(plan);
-                    subscription.setStripeSubscriptionId(session.getSubscription());
-                    subscription.setStripeCustomerId(session.getCustomer());
-                    subscription.setStatus(Subscription.SubscriptionStatus.ACTIVE);
-
-                    subscriptionRepository.save(subscription);
-                    log.info("Subscription created for tenant {}", tenantId);
-                });
-            }
+        if (!(stripeObject instanceof com.stripe.model.checkout.Session session)) {
+            log.warn("Could not deserialize checkout session from event: {}", event.getId());
+            return;
         }
+
+        String tenantIdStr = session.getMetadata().get("tenant_id");
+        String planIdStr = session.getMetadata().get("plan_id");
+
+        if (tenantIdStr == null || planIdStr == null) {
+            log.warn("Missing metadata in checkout session: {}", session.getId());
+            return;
+        }
+
+        Long tenantId = Long.parseLong(tenantIdStr);
+        Long planId = Long.parseLong(planIdStr);
+
+        planRepository.findById(planId).ifPresentOrElse(plan -> {
+            Subscription subscription = subscriptionRepository.findByTenantId(tenantId)
+                    .orElse(new Subscription());
+
+            subscription.setTenantId(tenantId);
+            subscription.setPlan(plan);
+            subscription.setStripeSubscriptionId(session.getSubscription());
+            subscription.setStripeCustomerId(session.getCustomer());
+            subscription.setStatus(Subscription.SubscriptionStatus.ACTIVE);
+
+            subscriptionRepository.save(subscription);
+            log.info("Subscription created for tenant {}", tenantId);
+        }, () -> log.warn("Plan not found: {}", planId));
     }
 
     private void handleSubscriptionUpdated(Event event) {
@@ -106,16 +112,19 @@ public class StripeWebhookController {
                 .getObject()
                 .orElse(null);
 
-        if (stripeObject instanceof com.stripe.model.Subscription stripeSub) {
-            subscriptionRepository.findByStripeSubscriptionId(stripeSub.getId())
-                    .ifPresent(sub -> {
-                        sub.setStatus(mapStatus(stripeSub.getStatus()));
-                        sub.setCurrentPeriodStart(toLocalDateTime(stripeSub.getCurrentPeriodStart()));
-                        sub.setCurrentPeriodEnd(toLocalDateTime(stripeSub.getCurrentPeriodEnd()));
-                        subscriptionRepository.save(sub);
-                        log.info("Subscription updated: {}", stripeSub.getId());
-                    });
+        if (!(stripeObject instanceof com.stripe.model.Subscription stripeSub)) {
+            log.warn("Could not deserialize subscription from event: {}", event.getId());
+            return;
         }
+
+        subscriptionRepository.findByStripeSubscriptionId(stripeSub.getId())
+                .ifPresentOrElse(sub -> {
+                    sub.setStatus(mapStatus(stripeSub.getStatus()));
+                    sub.setCurrentPeriodStart(toLocalDateTime(stripeSub.getCurrentPeriodStart()));
+                    sub.setCurrentPeriodEnd(toLocalDateTime(stripeSub.getCurrentPeriodEnd()));
+                    subscriptionRepository.save(sub);
+                    log.info("Subscription updated: {}", stripeSub.getId());
+                }, () -> log.warn("Subscription not found for stripe ID: {}", stripeSub.getId()));
     }
 
     private void handleSubscriptionDeleted(Event event) {
@@ -123,15 +132,18 @@ public class StripeWebhookController {
                 .getObject()
                 .orElse(null);
 
-        if (stripeObject instanceof com.stripe.model.Subscription stripeSub) {
-            subscriptionRepository.findByStripeSubscriptionId(stripeSub.getId())
-                    .ifPresent(sub -> {
-                        sub.setStatus(Subscription.SubscriptionStatus.CANCELED);
-                        sub.setCanceledAt(LocalDateTime.now());
-                        subscriptionRepository.save(sub);
-                        log.info("Subscription canceled: {}", stripeSub.getId());
-                    });
+        if (!(stripeObject instanceof com.stripe.model.Subscription stripeSub)) {
+            log.warn("Could not deserialize subscription from event: {}", event.getId());
+            return;
         }
+
+        subscriptionRepository.findByStripeSubscriptionId(stripeSub.getId())
+                .ifPresentOrElse(sub -> {
+                    sub.setStatus(Subscription.SubscriptionStatus.CANCELED);
+                    sub.setCanceledAt(LocalDateTime.now());
+                    subscriptionRepository.save(sub);
+                    log.info("Subscription canceled: {}", stripeSub.getId());
+                }, () -> log.warn("Subscription not found for stripe ID: {}", stripeSub.getId()));
     }
 
     private void handleInvoicePaid(Event event) {
