@@ -5,11 +5,15 @@ import com.saas.audit.service.AuditService;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Aspect
 @Component
 public class AuditAspect {
+
+    private static final Logger log = LoggerFactory.getLogger(AuditAspect.class);
 
     private final AuditService auditService;
 
@@ -33,9 +37,13 @@ public class AuditAspect {
         try {
             var method = result.getClass().getMethod("getId");
             Object id = method.invoke(result);
-            if (id instanceof Long) return (Long) id;
-            if (id instanceof Number) return ((Number) id).longValue();
-        } catch (Exception ignored) {}
+            if (id instanceof Long longId) return longId;
+            if (id instanceof Number number) return number.longValue();
+        } catch (NoSuchMethodException e) {
+            log.trace("No getId method on {}", result.getClass().getSimpleName());
+        } catch (Exception e) {
+            log.warn("Failed to extract entity ID from {}: {}", result.getClass().getSimpleName(), e.getMessage());
+        }
 
         return null;
     }
