@@ -29,12 +29,9 @@ public class CleanupJob {
         LocalDateTime cutoff = LocalDateTime.now().minusDays(auditRetentionDays);
         log.info("Running audit log cleanup, removing entries before {}", cutoff);
 
-        // In production, use batch delete for performance
-        auditLogRepository.findAll().stream()
-                .filter(audit -> audit.getCreatedAt().isBefore(cutoff))
-                .forEach(auditLogRepository::delete);
+        int deleted = auditLogRepository.deleteByCreatedAtBefore(cutoff);
 
-        log.info("Audit log cleanup completed");
+        log.info("Audit log cleanup completed, removed {} entries", deleted);
     }
 }
 
