@@ -79,6 +79,11 @@ app:
     expiration: ${JWT_EXPIRATION:900000}
     refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
 
+  async:
+    core-pool-size: ${ASYNC_CORE_POOL:4}
+    max-pool-size: ${ASYNC_MAX_POOL:16}
+    queue-capacity: ${ASYNC_QUEUE_CAPACITY:100}
+
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
 
