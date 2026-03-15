@@ -155,12 +155,8 @@ public class BackupService {
     }
 
     private Map<String, Object> collectBackupData(Long tenantId, Backup.BackupType type) {
-        // Placeholder - actual implementation would export entity data
-        return Map.of(
-                "type", type.name(),
-                "tenantId", tenantId != null ? tenantId : "global",
-                "timestamp", LocalDateTime.now().toString(),
-                "version", "1.0"
+        throw new UnsupportedOperationException(
+            "Backup data collection not implemented. Override this method to export tenant entity data."
         );
     }
 }
