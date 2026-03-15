@@ -2,6 +2,8 @@ package com.saas.auth.security;
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
@@ -12,6 +14,8 @@ import java.util.Map;
 
 @Service
 public class JwtService {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
     private final SecretKey secretKey;
     private final long expiration;
@@ -61,7 +65,17 @@ public class JwtService {
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
+        } catch (ExpiredJwtException e) {
+            log.debug("JWT expired for subject: {}", e.getClaims().getSubject());
+            return null;
+        } catch (SecurityException e) {
+            log.warn("Invalid JWT signature");
+            return null;
+        } catch (MalformedJwtException e) {
+            log.warn("Malformed JWT token");
+            return null;
         } catch (JwtException e) {
+            log.warn("Invalid JWT: {}", e.getMessage());
             return null;
         }
     }
