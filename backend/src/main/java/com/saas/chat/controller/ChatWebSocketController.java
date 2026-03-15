@@ -6,6 +6,8 @@ import com.saas.chat.entity.ChatRoom;
 import com.saas.chat.repository.ChatMessageRepository;
 import com.saas.chat.repository.ChatRoomRepository;
 import com.saas.tenant.context.TenantContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.SendTo;
@@ -15,6 +17,8 @@ import java.security.Principal;
 
 @Controller
 public class ChatWebSocketController {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatWebSocketController.class);
 
     private final ChatMessageRepository messageRepository;
     private final ChatRoomRepository roomRepository;
@@ -35,7 +39,10 @@ public class ChatWebSocketController {
                                        Principal principal) {
 
         ChatRoom room = roomRepository.findById(roomId).orElse(null);
-        if (room == null) return null;
+        if (room == null) {
+            log.warn("Chat room not found: roomId={}", roomId);
+            throw new IllegalArgumentException("Chat room not found: " + roomId);
+        }
 
         ChatMessage message = new ChatMessage();
         message.setRoom(room);
