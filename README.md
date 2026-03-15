@@ -14,134 +14,182 @@
   <img src="https://img.shields.io/github/license/DavnsTech/boilerplate-saas-java?style=flat-square" alt="License"/>
 </p>
 
-<h1 align="center">🚀 SaaS Boilerplate Java</h1>
+<h1 align="center">SaaS Boilerplate Java</h1>
 
 <p align="center">
-  <strong>Production-ready multi-tenant SaaS foundation</strong><br/>
-  Skip months of boilerplate work and start building your product
+  <strong>Production-ready multi-tenant B2B SaaS foundation</strong><br/>
+  Skip months of boilerplate. Start building your product.
 </p>
 
 <p align="center">
-  <a href="#-features">Features</a> •
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#-tech-stack">Tech Stack</a> •
-  <a href="#-project-structure">Structure</a> •
-  <a href="#-deployment">Deployment</a> •
-  <a href="#-contributing">Contributing</a>
+  <a href="#features">Features</a> &middot;
+  <a href="#tech-stack">Tech Stack</a> &middot;
+  <a href="#quick-start">Quick Start</a> &middot;
+  <a href="#project-structure">Structure</a> &middot;
+  <a href="#environment-variables">Configuration</a> &middot;
+  <a href="#deployment">Deployment</a> &middot;
+  <a href="#security">Security</a> &middot;
+  <a href="#contributing">Contributing</a>
 </p>
 
 ---
 
-## ✨ Features
+## Features
 
-| Category | Features |
-|----------|----------|
-| 🏢 **Multi-tenant** | Column isolation, tenant context, automatic filtering |
-| 🔐 **Authentication** | JWT + httpOnly cookies, SSO per tenant (OIDC/SAML) |
-| 👥 **Authorization** | 5-level RBAC (Super Admin → Tenant User) |
-| 💳 **Payments** | Stripe subscriptions, webhooks, invoices |
-| 🎛️ **Admin Panel** | Dashboard, tenant/user/module management |
-| 🎨 **Theming** | Dark/light mode, custom themes per tenant |
-| 🌍 **i18n** | French/English, easily extendable |
-| 📧 **Email** | SMTP, Microsoft Graph API, Gmail API |
-| 📱 **SMS** | Twilio integration |
-| 💬 **Chat** | WebSocket real-time messaging |
-| 🎫 **Support** | Ticket system |
-| 📝 **CMS** | Page builder, landing editor |
-| ⚖️ **Legal** | GDPR document generator |
-| 📊 **Metrics** | Revenue, growth, plan distribution |
-| 💾 **Backup** | Scheduled backups, restore |
-| 📋 **Logs** | Centralized log viewer |
-| 🔒 **Security** | AES encryption, rate limiting |
+| Category | Details |
+|----------|---------|
+| **Multi-tenant** | Column-based isolation, tenant context via ThreadLocal, automatic query filtering |
+| **Authentication** | JWT (access + refresh) with httpOnly cookies, SSO per tenant (OIDC), account lockout |
+| **Authorization** | 5-level RBAC: Super Admin, Staff Global, Tenant Admin, Tenant Staff, Tenant User |
+| **Payments** | Stripe subscriptions, checkout sessions, billing portal, webhook handling, invoices |
+| **Admin Panel** | Dashboard with KPIs, tenant/user/module/theme/translation management |
+| **Theming** | Light/dark mode, custom color themes per tenant, Geist typography |
+| **i18n** | English/French built-in, extendable via admin panel |
+| **Notifications** | SMTP email with Thymeleaf templates, Twilio SMS |
+| **Chat** | WebSocket real-time messaging with room support |
+| **CMS** | Page builder with public/private pages |
+| **Legal** | GDPR document generator |
+| **Metrics** | Revenue tracking, tenant growth, plan distribution |
+| **Backup** | Scheduled + manual backups with compression |
+| **Logs** | Centralized log viewer with level filtering and stats |
+| **Security** | AES-GCM encryption, Bucket4j rate limiting, BCrypt (12 rounds), CORS restrictions |
+| **Audit** | AOP-based audit logging with retention cleanup |
 
-## 🎛 Tech Stack
+## Tech Stack
 
 | Layer | Technologies |
 |-------|-------------|
-| **Backend** | Java 21, Spring Boot 3.3, Maven, JPA/Hibernate |
-| **Frontend** | React 18, TypeScript 5, Vite, Tailwind CSS |
-| **State** | Zustand, React Query |
-| **Database** | PostgreSQL, MySQL, H2 (dev) |
-| **Cache** | Redis (optional) |
-| **Payments** | Stripe |
-| **Testing** | JUnit 5, Vitest, Playwright |
-| **CI/CD** | GitHub Actions, Docker |
+| **Backend** | Java 21, Spring Boot 3.3, Spring Security, Spring Data JPA, Flyway, MapStruct |
+| **Frontend** | React 18, TypeScript 5, Vite, Tailwind CSS, Lucide React |
+| **State** | Zustand (client), React Query (server) |
+| **Database** | PostgreSQL, MySQL, MariaDB, H2 (dev) |
+| **Cache** | Caffeine (local), Redis (distributed, optional) |
+| **Payments** | Stripe Java SDK |
+| **Testing** | JUnit 5, TestContainers, Vitest, Testing Library |
+| **Infra** | Docker, Docker Compose, Nginx |
 
-## 🚀 Quick Start
+## Quick Start
 
-### Option 1: H2 Mode (Zero Config)
+### Option 1: H2 Mode (zero config)
 
 ```bash
-# Terminal 1 - Backend
+# Backend
 cd backend
 mvn spring-boot:run -Dspring-boot.run.profiles=h2
 
-# Terminal 2 - Frontend
+# Frontend (separate terminal)
 cd frontend
 npm install && npm run dev
 ```
 
-🌐 Open http://localhost:5173 → Go to `/demo`
+Open http://localhost:5173 and navigate to `/demo` for the admin panel.
 
-📧 **Demo credentials:** `super@admin.com` / `Demo@2024!`
+**Demo credentials:** `super@admin.com` / `Demo@2024!`
 
-### Option 2: Docker Mode
+### Option 2: Docker (PostgreSQL + Redis)
 
 ```bash
 cd docker
+cp .env.example .env   # Configure your secrets
 docker compose -f docker-compose.dev.yml up -d
-cd ../backend && mvn spring-boot:run
-cd ../frontend && npm install && npm run dev
+
+cd ../backend
+mvn spring-boot:run
+
+cd ../frontend
+npm install && npm run dev
 ```
 
-## 📁 Project Structure
+## Project Structure
 
 ```
-├── backend/
-│   └── src/main/java/com/saas/
-│       ├── admin/          → Admin panel API
-│       ├── auth/           → JWT, roles, permissions
-│       ├── billing/        → Stripe integration
-│       ├── chat/           → WebSocket messaging
-│       ├── cms/            → Page management
-│       ├── legal/          → GDPR generator
-│       ├── module/         → Feature flags
-│       ├── notification/   → Email & SMS
-│       ├── sso/            → SSO per tenant
-│       ├── tenant/         → Multi-tenant core
-│       └── wiki/           → Wiki & notes
-│
-├── frontend/
-│   └── src/
-│       ├── api/            → API client
-│       ├── components/     → UI components
-│       ├── hooks/          → Custom hooks
-│       ├── i18n/           → Translations
-│       ├── pages/          → Routes
-│       └── stores/         → Zustand stores
-│
-├── docker/                 → Docker configs
-└── e2e/                    → Playwright tests
+backend/src/main/java/com/saas/
+  admin/          Admin panel API (dashboard, themes, translations)
+  auth/           JWT authentication, roles, permissions
+  audit/          AOP-based audit logging
+  backup/         Backup/restore with compression
+  billing/        Stripe integration (checkout, webhooks, invoices)
+  chat/           WebSocket real-time messaging
+  cms/            Page management
+  config/         Security, async, cache, WebSocket config
+  core/           Base entities, exceptions, rate limiting
+  jobs/           Scheduled tasks (cleanup)
+  legal/          GDPR document generator
+  logging/        Centralized log viewer
+  metrics/        Dashboard KPIs
+  module/         Feature flag system per tenant
+  notification/   Email (SMTP) and SMS (Twilio)
+  setup/          Initial setup controller
+  sso/            SSO per tenant with AES-GCM encryption
+  tenant/         Multi-tenant core (context, filter, resolver)
+  wiki/           Knowledge base
+
+frontend/src/
+  api/            Axios client, auth and admin API
+  components/     ThemeToggle, LanguageSwitcher, ProtectedRoute
+  hooks/          useAuth (login, register, logout mutations)
+  i18n/           i18next config, en.json, fr.json
+  pages/          Public pages + admin panel views
+  providers/      ThemeProvider (dynamic CSS variables)
+  routes/         AppRoutes with lazy loading
+  stores/         Zustand (auth, theme)
+
+docker/
+  Dockerfile.backend      Multi-stage Java build
+  Dockerfile.frontend     Nginx static serving
+  docker-compose.yml      Production setup
+  docker-compose.dev.yml  Development (PostgreSQL + Redis)
+  docker-compose.ha.yml   High availability
+  .env.example            Required environment variables
 ```
 
-## 🌍 Environment Variables
+## Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| `SPRING_PROFILES_ACTIVE` | `h2`, `postgres`, `mysql` |
-| `DATABASE_URL` | JDBC connection string |
-| `JWT_SECRET` | JWT signing key |
-| `STRIPE_SECRET_KEY` | Stripe API key |
-| `ENCRYPTION_KEY` | AES key for SSO secrets |
+All secrets must be set via environment variables. No defaults are provided for sensitive values.
 
-## 🚢 Deployment
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `SPRING_PROFILES_ACTIVE` | Yes | `h2`, `postgres`, `mysql`, or `mariadb` |
+| `JWT_SECRET` | Yes | JWT signing key (minimum 32 characters) |
+| `ENCRYPTION_KEY` | Yes | AES encryption key (minimum 32 characters) |
+| `DB_HOST` | Production | Database host |
+| `DB_PORT` | Production | Database port |
+| `DB_NAME` | Production | Database name |
+| `DB_USER` | Production | Database user |
+| `DB_PASSWORD` | Production | Database password |
+| `STRIPE_API_KEY` | Optional | Stripe secret API key |
+| `STRIPE_WEBHOOK_SECRET` | Optional | Stripe webhook signing secret |
+| `REDIS_HOST` | Optional | Redis host (default: localhost) |
+| `CORS_ORIGINS` | Optional | Allowed origins (default: localhost:5173,localhost:3000) |
+| `SMTP_HOST` | Optional | SMTP server host |
+| `SMTP_USERNAME` | Optional | SMTP username |
+| `SMTP_PASSWORD` | Optional | SMTP password |
+
+See `docker/.env.example` for a complete list.
+
+## Security
+
+This boilerplate includes several security measures:
+
+- **No hardcoded secrets** — all sensitive values require explicit env var configuration
+- **JWT validation** — expired, malformed, and invalid signatures are logged separately
+- **CORS** — restricted to specific allowed headers (no wildcards)
+- **Rate limiting** — Bucket4j with Caffeine cache eviction (no memory leaks)
+- **Encryption** — AES-256-GCM for SSO client secrets with fail-fast key validation
+- **Account lockout** — after 5 failed login attempts (15 min cooldown)
+- **Webhook verification** — Stripe events rejected if webhook secret is not configured
+- **Audit logging** — AOP-based with batch cleanup job
+- **Input validation** — Jakarta validation on all DTOs
+- **Password hashing** — BCrypt with strength 12
+
+## Deployment
 
 ### Production
 
 ```bash
 cd docker
-cp env/app.env.example env/app.env
-# Configure env/app.env
+cp .env.example .env
+# Edit .env with your production secrets
 docker compose up -d
 ```
 
@@ -151,32 +199,47 @@ docker compose up -d
 docker compose -f docker-compose.ha.yml up -d
 ```
 
-## 🔌 API Endpoints
+## API Overview
 
 ```
-POST   /api/v1/auth/login          → Login
-POST   /api/v1/auth/register       → Register
-GET    /admin/stats                → Dashboard stats
-GET    /admin/tenants              → List tenants
-GET    /admin/users                → List users
-PUT    /admin/modules/{code}/toggle → Toggle module
-POST   /api/v1/billing/checkout    → Stripe checkout
+Authentication
+  POST  /api/v1/auth/login              Login
+  POST  /api/v1/auth/register           Register
+  POST  /api/v1/auth/refresh            Refresh token
+
+Admin
+  GET   /admin/stats                    Dashboard KPIs
+  GET   /admin/tenants                  List tenants
+  POST  /admin/tenants                  Create tenant
+  GET   /admin/users                    List users
+  PUT   /admin/modules/{code}/toggle    Toggle module
+
+Billing
+  POST  /api/v1/billing/checkout        Stripe checkout session
+  POST  /api/v1/webhooks/stripe         Stripe webhook endpoint
+
+Public
+  GET   /api/health                     Health check
+  GET   /api/v1/public/pages/{slug}     Public CMS page
 ```
 
-## 🤝 Contributing
+## Contributing
 
-PRs welcome! See [CONTRIBUTING.md](CONTRIBUTING.md)
+PRs welcome.
 
-**Commit format:** Single short phrase, max 17 words
+**Commit rules:**
+- Maximum 5 words
+- No description body
+- One logical change per commit
 
-## 📜 License
+## License
 
-GNU GPLv3 - See [LICENSE](LICENSE)
+GNU GPLv3 — See [LICENSE](LICENSE)
 
 ---
 
 <p align="center">
-  Built with ❤️ by <a href="https://davnstech.com"><strong>Davnstech.com</strong></a>
+  Built by <a href="https://davnstech.com"><strong>Davnstech.com</strong></a>
 </p>
 
 <p align="center">
