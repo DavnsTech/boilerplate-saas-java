@@ -17,23 +17,23 @@ export default function ThemesView() {
   });
 
   const updateThemeMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<ThemeData> }) => 
+    mutationFn: ({ id, data }: { id: number; data: Partial<ThemeData> }) =>
       adminApi.updateTheme(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-themes'] });
     },
   });
 
-  // Set initial selected theme when data loads
+  // Initialise selection to the default theme once data arrives
   if (themes.length > 0 && selectedTheme === null) {
-    const defaultTheme = themes.find(t => t.isDefault);
+    const defaultTheme = themes.find(theme => theme.isDefault);
     if (defaultTheme) setSelectedTheme(defaultTheme.code);
   }
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary-500 border-t-transparent" />
       </div>
     );
   }
@@ -46,8 +46,14 @@ export default function ThemesView() {
     );
   }
 
+  const handleSelectTheme = (theme: ThemeData) => {
+    setSelectedTheme(theme.code);
+    setCustomPrimary(theme.primary);
+    setCustomSecondary(theme.secondary);
+  };
+
   const handleSaveCustomTheme = () => {
-    const selected = themes.find(t => t.code === selectedTheme);
+    const selected = themes.find(theme => theme.code === selectedTheme);
     if (selected) {
       updateThemeMutation.mutate({
         id: selected.id,
@@ -58,65 +64,74 @@ export default function ThemesView() {
 
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-bold text-slate-800 dark:text-white">{t('admin.themes.title')}</h1>
-      <p className="mb-8 text-slate-500 dark:text-slate-400">{t('admin.themes.subtitle')}</p>
+      <h1 className="mb-2 text-2xl font-bold text-zinc-900 dark:text-white">{t('admin.themes.title')}</h1>
+      <p className="mb-8 text-zinc-500 dark:text-zinc-400">{t('admin.themes.subtitle')}</p>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {themes.map((theme) => (
-          <div
-            key={theme.id}
-            onClick={() => {
-              setSelectedTheme(theme.code);
-              setCustomPrimary(theme.primary);
-              setCustomSecondary(theme.secondary);
-            }}
-            className={`cursor-pointer rounded-xl bg-slate-50 p-6 border-2 transition-all dark:bg-slate-900 ${
-              selectedTheme === theme.code 
-                ? 'border-blue-500 shadow-lg shadow-blue-500/20' 
-                : 'border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
-            }`}
-          >
-            <div className="mb-4 flex gap-2">
-              <div className="h-8 w-8 rounded-full shadow-inner" style={{ backgroundColor: theme.primary }} />
-              <div className="h-8 w-8 rounded-full shadow-inner" style={{ backgroundColor: theme.secondary }} />
+        {themes.map((theme, index) => {
+          const animationClass = `animate-in animate-in-${Math.min(index + 1, 6)}` as string;
+          return (
+            <div
+              key={theme.id}
+              onClick={() => handleSelectTheme(theme)}
+              className={`card p-6 cursor-pointer transition-all ${animationClass} ${
+                selectedTheme === theme.code
+                  ? 'ring-2 ring-primary-500 shadow-lg shadow-primary-500/10'
+                  : 'hover:shadow-md'
+              }`}
+            >
+              <div className="mb-4 flex gap-2">
+                <div
+                  className="h-8 w-8 rounded-full shadow-inner border border-black/10"
+                  style={{ backgroundColor: theme.primary }}
+                />
+                <div
+                  className="h-8 w-8 rounded-full shadow-inner border border-black/10"
+                  style={{ backgroundColor: theme.secondary }}
+                />
+              </div>
+              <h3 className="font-semibold text-zinc-900 dark:text-white">{theme.name}</h3>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 font-mono">{theme.code}</p>
+              {theme.isDefault && (
+                <span className="mt-2 inline-block badge badge-info">
+                  {t('admin.themes.default')}
+                </span>
+              )}
             </div>
-            <h3 className="font-semibold text-slate-800 dark:text-white">{theme.name}</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400">{theme.code}</p>
-            {theme.isDefault && (
-              <span className="mt-2 inline-block rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-                {t('admin.themes.default')}
-              </span>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <div className="mt-8 rounded-xl bg-slate-50 p-6 border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
-        <h2 className="mb-4 text-lg font-semibold text-slate-800 dark:text-white">{t('admin.themes.customTheme')}</h2>
+      <div className="mt-8 card p-6 animate-in animate-in-5">
+        <h2 className="mb-4 text-lg font-semibold text-zinc-900 dark:text-white">{t('admin.themes.customTheme')}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('admin.themes.primaryColor')}</label>
-            <input 
-              type="color" 
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+              {t('admin.themes.primaryColor')}
+            </label>
+            <input
+              type="color"
               value={customPrimary}
               onChange={(e) => setCustomPrimary(e.target.value)}
-              className="h-10 w-full rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" 
+              className="h-10 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 cursor-pointer"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{t('admin.themes.secondaryColor')}</label>
-            <input 
-              type="color" 
+            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">
+              {t('admin.themes.secondaryColor')}
+            </label>
+            <input
+              type="color"
               value={customSecondary}
               onChange={(e) => setCustomSecondary(e.target.value)}
-              className="h-10 w-full rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" 
+              className="h-10 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 cursor-pointer"
             />
           </div>
         </div>
-        <button 
+        <button
           onClick={handleSaveCustomTheme}
           disabled={updateThemeMutation.isPending}
-          className="mt-4 rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 shadow-lg shadow-blue-500/30 disabled:opacity-50"
+          className="btn btn-primary mt-4 disabled:opacity-50"
         >
           {updateThemeMutation.isPending ? t('common.loading') : t('admin.themes.saveTheme')}
         </button>
