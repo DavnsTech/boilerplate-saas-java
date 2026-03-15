@@ -34,12 +34,15 @@ logs/
 .env
 .env.local
 .env.*.local
+docker/.env
 docker/env/*.env
 !docker/env/*.env.example
+!docker/.env.example
 
-# Uploads
+# Uploads & Backups
 uploads/
 storage/
+backups/
 
 # Test
 *.test.ts.snap
