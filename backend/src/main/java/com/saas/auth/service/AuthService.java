@@ -11,6 +11,8 @@ import com.saas.auth.security.JwtService;
 import com.saas.core.exception.ApiException;
 import com.saas.tenant.entity.Tenant;
 import com.saas.tenant.repository.TenantRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,8 @@ import java.util.Set;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -51,8 +55,10 @@ public class AuthService {
             user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
             if (user.getFailedLoginAttempts() >= 5) {
                 user.setLockedUntil(Instant.now().plusSeconds(900));
+                log.warn("Account locked: email={}", user.getEmail());
             }
             userRepository.save(user);
+            log.warn("Login failed: email={}, attempts={}", request.email(), user.getFailedLoginAttempts());
             throw ApiException.unauthorized("Invalid credentials");
         }
 
@@ -60,6 +66,7 @@ public class AuthService {
         user.setLockedUntil(null);
         user.setLastLoginAt(Instant.now());
         userRepository.save(user);
+        log.info("Login successful: userId={}, email={}", user.getId(), user.getEmail());
 
         return generateAuthResponse(user);
     }
@@ -91,6 +98,7 @@ public class AuthService {
         }
 
         userRepository.save(user);
+        log.info("User registered: email={}, tenantId={}", user.getEmail(), tenantId);
 
         return generateAuthResponse(user);
     }
