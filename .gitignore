@@ -55,6 +55,3 @@ out/
 *.bak
 *.tmp
 *.temp
-
-# Cursor
-.cursor/
