@@ -41,8 +41,13 @@
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/admin-panel.png" alt="Admin Dashboard" width="48%"/>
+  <img src="docs/screenshots/admin-tenants.png" alt="Tenant Management" width="48%"/>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/admin-modules.png" alt="Module Management" width="48%"/>
   <img src="docs/screenshots/login-page.png" alt="Login Page" width="48%"/>
-  <img src="docs/screenshots/admin-panel.png" alt="Admin Panel" width="48%"/>
 </p>
 
 ---

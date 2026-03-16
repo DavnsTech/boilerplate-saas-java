@@ -76,11 +76,11 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Initializing demo data for H2 database...");
 
         // Create roles
-        Role superAdmin = createRole("ROLE_SUPER_ADMIN", "Super Administrator");
-        Role staffGlobal = createRole("ROLE_STAFF_GLOBAL", "Global Staff");
-        Role tenantAdmin = createRole("ROLE_TENANT_ADMIN", "Tenant Administrator");
-        Role tenantStaff = createRole("ROLE_TENANT_STAFF", "Tenant Staff");
-        Role tenantUser = createRole("ROLE_TENANT_USER", "Tenant User");
+        Role superAdmin = createRole("SUPER_ADMIN", "Super Administrator");
+        Role staffGlobal = createRole("STAFF_GLOBAL", "Global Staff");
+        Role tenantAdmin = createRole("TENANT_ADMIN", "Tenant Administrator");
+        Role tenantStaff = createRole("TENANT_STAFF", "Tenant Staff");
+        Role tenantUser = createRole("TENANT_USER", "Tenant User");
 
         // Create plans
         Plan starter = createPlan("starter", "Starter", new BigDecimal("49"), 

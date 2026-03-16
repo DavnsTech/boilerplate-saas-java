@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/admin")
 @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'STAFF_GLOBAL')")
+@Transactional(readOnly = true)
 public class AdminDashboardController {
 
     private final TenantRepository tenantRepository;
