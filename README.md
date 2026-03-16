@@ -34,6 +34,19 @@
 
 ---
 
+## Preview
+
+<p align="center">
+  <img src="docs/screenshots/landing-page.png" alt="Landing Page" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/login-page.png" alt="Login Page" width="48%"/>
+  <img src="docs/screenshots/admin-panel.png" alt="Admin Panel" width="48%"/>
+</p>
+
+---
+
 ## Features
 
 | Category | Details |
