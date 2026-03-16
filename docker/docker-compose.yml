@@ -45,6 +45,8 @@ services:
       DB_PASSWORD: saas
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      JWT_SECRET: dev-jwt-secret-key-minimum-32-characters-long
+      ENCRYPTION_KEY: dev-encryption-key-32-chars-long!
     ports:
       - "8080:8080"
     depends_on:

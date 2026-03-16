@@ -11,21 +11,17 @@ import com.saas.billing.repository.SubscriptionRepository;
 import com.saas.config.entity.GlobalConfig;
 import com.saas.config.repository.GlobalConfigRepository;
 import com.saas.module.entity.Module;
-import com.saas.module.entity.TenantModule;
 import com.saas.module.repository.ModuleRepository;
 import com.saas.module.repository.TenantModuleRepository;
 import com.saas.tenant.entity.Tenant;
 import com.saas.tenant.repository.TenantRepository;
 import com.saas.core.exception.ApiException;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -191,7 +187,7 @@ public class AdminDashboardController {
     @Transactional
     public ResponseEntity<Map<String, Object>> toggleModule(@PathVariable String code) {
         Module module = moduleRepository.findByCode(code)
-            .orElseThrow(() -> new ApiException("Module not found", HttpStatus.NOT_FOUND));
+            .orElseThrow(() -> ApiException.notFound("Module not found"));
         module.setEnabled(!module.isEnabled());
         moduleRepository.save(module);
         return ResponseEntity.ok(mapModule(module));
@@ -222,7 +218,7 @@ public class AdminDashboardController {
     @Transactional
     public ResponseEntity<Map<String, Object>> updateTheme(@PathVariable Long id, @RequestBody Map<String, Object> body) {
         Theme theme = themeRepository.findById(id)
-            .orElseThrow(() -> new ApiException("Theme not found", HttpStatus.NOT_FOUND));
+            .orElseThrow(() -> ApiException.notFound("Theme not found"));
         
         if (body.containsKey("name")) theme.setName((String) body.get("name"));
         if (body.containsKey("primary")) {
@@ -247,7 +243,7 @@ public class AdminDashboardController {
         
         // Set new default
         Theme theme = themeRepository.findById(id)
-            .orElseThrow(() -> new ApiException("Theme not found", HttpStatus.NOT_FOUND));
+            .orElseThrow(() -> ApiException.notFound("Theme not found"));
         theme.setIsDefault(true);
         themeRepository.save(theme);
         

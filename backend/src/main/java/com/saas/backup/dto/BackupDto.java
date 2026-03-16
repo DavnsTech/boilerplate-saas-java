@@ -1,5 +1,6 @@
 package com.saas.backup.dto;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 public record BackupDto(
@@ -11,7 +12,7 @@ public record BackupDto(
     String status,
     String description,
     Integer versionNumber,
-    LocalDateTime createdAt,
+    Instant createdAt,
     LocalDateTime completedAt
 ) {}
 

@@ -81,7 +81,7 @@ public class MetricsService {
         tenantRepository.findAll().stream()
                 .filter(t -> t.getCreatedAt() != null)
                 .forEach(tenant -> {
-                    LocalDate date = tenant.getCreatedAt().toLocalDate();
+                    LocalDate date = tenant.getCreatedAt().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
                     if (countByDay.containsKey(date)) {
                         countByDay.merge(date, 1L, Long::sum);
                     }

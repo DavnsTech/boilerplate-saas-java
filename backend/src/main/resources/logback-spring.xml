@@ -10,7 +10,7 @@
         </encoder>
     </appender>
 
-    <springProfile name="default,dev,h2">
+    <springProfile name="default,dev,h2,postgres,mysql,mariadb">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
         </root>

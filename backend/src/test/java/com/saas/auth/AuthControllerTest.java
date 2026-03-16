@@ -48,7 +48,8 @@ class AuthControllerTest {
             "test@example.com",
             "Password123!",
             "John",
-            "Doe"
+            "Doe",
+            null
         );
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -69,7 +70,8 @@ class AuthControllerTest {
             "existing@example.com",
             "Password123!",
             "John",
-            "Doe"
+            "Doe",
+            null
         );
 
         mockMvc.perform(post("/api/v1/auth/register")

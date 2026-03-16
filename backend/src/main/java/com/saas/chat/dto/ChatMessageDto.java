@@ -1,6 +1,6 @@
 package com.saas.chat.dto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public record ChatMessageDto(
     Long id,
@@ -9,6 +9,6 @@ public record ChatMessageDto(
     String senderName,
     String content,
     String type,
-    LocalDateTime createdAt
+    Instant createdAt
 ) {}
 
